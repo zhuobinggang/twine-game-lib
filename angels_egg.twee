@@ -8,11 +8,14 @@
   "format": "SugarCube",
   "format-version": "2.37.3",
   "start": "设置名字",
+  "tag-colors": {
+    "nobr": "yellow"
+  },
   "zoom": 0.6
 }
 
 
-:: StoryCaption {"position":"1100,150","size":"100,100"}
+:: StoryCaption {"position":"1100,50","size":"100,100"}
 名字: $my_name
 时间: 第$day天
 任务: $quest
@@ -26,8 +29,14 @@
 你去吧，完成之后再回来找我。
 
 [[神父]]
-<<set $quest to "将面包分给镇民">>
+<<set $quest to "将面包分给镇民然后回去找神父">>
 <<set $can_enter_deeper_town to true>>
+<<set $current_bread_num_having to $bread_having>>
+
+
+:: 倒计时 {"position":"1225,50","size":"100,100"}
+今天是11月<<=8+$day>>日，
+距离下一趟离开的巴士到来还剩<<=8-$day>>天。
 
 
 :: 关于商店店主…… {"position":"1325,250","size":"100,100"}
@@ -80,6 +89,21 @@
 没有人出来应门。
 
 [[小镇深处]]
+
+
+:: 完成面包分发任务 {"position":"1600,250","size":"100,100"}
+“非常好，
+你已经知道该怎么做这份工作了。”
+神父说，
+“工作非常单纯，
+但是对生活在这里的人而言至关重要。
+让我们好好合作吧，
+直到下一趟巴士到来之前。”
+
+<<include "倒计时">>
+
+[[神父]]
+<<set $quest to "无">>
 
 
 :: 富商的房子 {"position":"1975,275","size":"100,100"}
@@ -204,6 +228,12 @@
 [[小镇中心]]
 
 
+:: 日历 {"position":"1875,750","size":"100,100"}
+<<include "倒计时">>
+
+[[管理员小屋]] 
+
+
 :: 明白了 {"position":"1450,625","size":"100,100"}
 获得了任务：  $quest
 你可以在侧边栏查看当前任务内容！
@@ -233,7 +263,7 @@
 <<if ndef $bread_num_set and $day is 1>><<set $bread_num_in_store to 5>><<set $bread_having to 0>><<set $bread_num_set to true>><</if>>
  
  <<if $bread_num_in_store > 0>>
-面包 x$bread_num_in_store <<if def $money and $money > 10>><<link "购买" "查看商品">><<set $bread_num_in_store -= 1>><<set $money -= 10>><<set $bread_having += 1>><</link>><</if>>
+面包 x$bread_num_in_store <<if def $money and $money >= 10>><<link "购买" "查看商品">><<set $bread_num_in_store -= 1>><<set $money -= 10>><<set $bread_having += 1>><</link>><</if>>
 <</if>>
 
 [[商店]]
@@ -247,15 +277,72 @@
 [[小镇深处]]
 
 
-:: 神父 {"position":"1450,375","size":"100,100"}
-一名温和的中年男子。
-穿着一身白袍，胸前挂着一个檀木十字架。
+:: 确定结束今天的工作 {"position":"2000,625","size":"100,100"}
+<<if $day is 1>>
+作为工作的第一天，你觉得自己干得相当不错。
+谁说不是呢。
+虽然这的确是一个古怪的小镇，但它同时也需要着你。
+你感觉自己充满勇气，
+无论前方等待你的是什么，你都能将其跨越……
+你感觉有些困了。
+晚安，$my_name。
+[[继续->第一天结算]]
+<</if>>
 
-[[教堂]]
-[[索取每日经费]]
-<<if $quest is "去教堂听神父交代任务">>[[关于给村民分发食物]]<</if>>
-<<if $quest is "带面包回去找神父">>[[买到面包之后呢]]<</if>>
-<<if $saw_store_keeper>>[[关于商店店主……]]<</if>>
+
+:: 神父 [nobr] {"position":"1450,375","size":"100,100"}
+一名温和的中年男子。<br>
+穿着一身白袍，胸前挂着一个檀木十字架。<br>
+<br>
+[[教堂]]<br>
+[[索取每日经费]]<br>
+<<if $quest is "去教堂听神父交代任务">>[[关于给村民分发食物]]<br><</if>>
+<<if $quest is "带面包回去找神父">>[[买到面包之后呢]]<br><</if>>
+<<if $saw_store_keeper>>[[关于商店店主……]]<br><</if>>
+<<if $quest is "将面包分给镇民然后回去找神父">>
+  <<if $bread_having < $current_bread_num_having>>[[完成面包分发任务]]<br><</if>>
+<</if>>
+<<include "神父饥饿状态">>
+
+
+:: 神父死亡结局 {"position":"700,50","size":"100,100"}
+神父死了，
+这在各种意义上都很糟糕，
+事态已经超出了你的掌控。
+
+BAD END: 失败的打工人
+
+
+:: 神父饥饿状态 [nobr] {"position":"1450,125","size":"100,100"}
+<<if ndef $bread_num_priest>><<set $bread_num_priest to 2>><</if>>
+<<if ndef $likability_priest>><<set $likability_priest to 5>><</if>>
+
+<<if $bread_num_priest < 2 and $bread_having > 0>>神父的视线若有若无地在你的面包上流转。<br><</if>>
+
+<<if $bread_having > 0>>
+  <<link "分发面包 (他可不会跟你客气!)" "神父">>
+    <<set $bread_num_priest += 1>>
+    <<set $bread_having -= 1>>
+    <<set $likability_priest +=1>>
+  <</link>><br>
+<</if>>
+
+
+:: 第一天结算 [nobr] {"position":"2000,500","size":"100,100"}
+<<set $bread_num_old_man -= 1>>
+<<if $bread_num_old_man <= 0>>老头死亡!<br>
+<<else>>老头存活。<br><</if>>
+
+<<set $bread_num_priest -= 1>>
+<<if $bread_num_priest <= 0>>
+神父死亡!<br>
+<<goto "神父死亡结局">>
+<<else>>神父存活。<br><</if>>
+
+<<set $day to 2>>
+<<set $got_money_today to false>>
+
+[[继续->管理员小屋]]<br>
 
 
 :: 管理员小屋 {"position":"1750,625","size":"100,100"}
@@ -263,43 +350,64 @@
 
 屋子里有起居室和厨房。
 起居室摆着一张床，一张桌子，一张椅子。
+桌子边的墙上贴着一张[[日历]]。
 厨房有洗手池和一个冰箱。
 
 <<if $quest is "前往管理员小屋">>
  如果放好东西就可以去见神父了，或者时间还早，也可以先逛一下小镇。
  <<set $quest to "去教堂听神父交代任务">>
+<<elseif $quest is "无">>
+[[结束今天的工作]]
 <</if>>
-
 [[出门->小镇中心]]
 
 
-:: 索取每日经费 {"position":"1325,375","size":"100,100"}
+:: 索取每日经费 [nobr] {"position":"1325,375","size":"100,100"}
 <<if ndef $money>><<set $money to 0>><</if>>
 <<if not $got_money_today>>
  <<set $money += 50>>
  <<set $got_money_today to true>>
- 神父从怀中掏出50美元交给你。
+ 神父从怀中掏出50美元交给你。<br>
  <<else>>
- 你今天已经拿过钱了！不要那么厚脸皮！
+ 你今天已经拿过钱了！不要那么厚脸皮！<br>
 <</if>>
-
 <<if $quest is "向神父要钱">><<set $quest to "去商店买一根面包">><</if>>
-
+<br>
 [[神父]]
 
 
-:: 老头的房子 {"position":"2125,150","size":"100,100"}
-一个和蔼的老头。
-他似乎一个人独居，
-也不知道他的亲人都去了哪里。
+:: 结束今天的工作 {"position":"1875,625","size":"100,100"}
+<<include "倒计时">>
 
+你确定要结束今天的工作吗？
+
+[[确定结束今天的工作]]
+[[我再考虑一下->管理员小屋]]
+
+
+:: 老头的房子 [nobr] {"position":"2125,150","size":"100,100"}
 <<if ndef $bread_num_old_man>><<set $bread_num_old_man to 1>><</if>>
-<<if ndef $likability_old_man>><<set $likability_old_man to 5>><</if>>
-<<if $bread_num_old_man < 2 and $bread_having > 1>>他似乎对你手中的面包很感兴趣。<</if>>
-<<if $likability_old_man > 6>>老头对你露出亲切的笑容。<</if>>
+<<if $bread_num_old_man < 1>>
+一个老头。<br>
+亦或者一具老朽的空壳。<br>
+你意识到留在这里已经没有任何意义。<br>
+<br>
+<<else>>
+一个和蔼的老头。<br>
+他似乎一个人独居，<br>
+也不知道他的亲人都去了哪里。<br>
+<br>
 
-<<if $bread_having > 0>><<link "分发面包" "老头的房子">><<set $bread_num_old_man += 1>><<set $bread_having -= 1>><<set $likability_old_man +=1>><</link>><</if>>
-[[小镇深处]]
+<<if ndef $likability_old_man>><<set $likability_old_man to 5>><</if>>
+<<if $bread_num_old_man < 2 and $bread_having > 0>>
+他似乎对你手中的面包很感兴趣。<br>
+<</if>>
+<<if $likability_old_man > 6>>老头对你露出亲切的笑容。<br><</if>>
+
+<<if $bread_having > 0>>
+<<link "分发面包 (他可不会跟你客气!)" "老头的房子">><<set $bread_num_old_man += 1>><<set $bread_having -= 1>><<set $likability_old_man +=1>><</link>><br><</if>>
+<</if>>
+[[小镇深处]]<br>
 
 
 :: 西镇 {"position":"1050,625","size":"100,100"}
