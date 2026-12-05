@@ -116,6 +116,7 @@
 <<set $quest to "去给富商送信">>
 获得了给富商的信！
 <<set $key_item to "给富商的信">>
+<<set $can_enter_deeper_town to true>>
 <<else>>
 神父说，
 “如果你不知道怎么走的话，
@@ -126,14 +127,18 @@
 
 
 :: 商店 {"position":"1600,625","size":"100,100"}
-<<if $day is 2 and ndef $saw_old_man_day2>><<goto "商店关闭">><</if>>
-
+<<if $shop_closed>>
+<<include "商店关闭">>
+<<else>>
 镇上的商店，就坐落在教堂旁边。
 [[店主]]微笑着望着你，说，
 今天想来点什么呢？
 
 [[查看商品]]
 [[小镇中心]]
+<</if>>
+
+
 
 
 :: 商店关闭 {"position":"1600,875","size":"100,100"}
@@ -155,7 +160,7 @@
 [[黑色巨树]]
 
 
-:: 学者的房子 {"position":"1975,25","size":"100,100"}
+:: 学者的房子 {"position":"2150,1000","size":"100,100"}
 没有人出来应门。
 
 [[小镇深处]]
@@ -176,9 +181,63 @@
 <<set $quest to "无">>
 
 
-:: 富商的房子 {"position":"1975,275","size":"100,100"}
+:: 富商指明买药的方式 {"position":"2000,1250","size":"100,100"}
+富商听完你的汇报，
+脸上笼罩上一层阴霾。
+
+你问富商去哪里才能找到这个药。
+富商说，
+”这个药我知道，商店是有卖的，
+你只要开口问店长就可以了……“
+他欲言又止。
+
+你问他怎么了，
+富商摇摇头，从口袋里拿出钱来。
+”这里是每天的基本经费50美元”，富商说，
+“然后这里是紧急经费50美元，
+你拿好，不够再来问我要就行了。”
+
+你听完有些感动，忽然觉得这个男人并不像你想象的那样。
+
+<<if not $got_money_today>>
+ 获得了100美元！
+ <<set $money += 100>>
+ <<set $got_money_today to true>>
+ <<set $quest to "去商店给老头买药">>
+ <<set $cannot_exit to false>>
+<</if>>
+
+
+:: 富商的房子 {"position":"2150,1250","size":"100,100"}
+<<if $day is 1>>
 一个富商打扮的中年男性站在门前，
 视线里充满对世间万物的冷漠。
+
+[[小镇深处]]
+<<else>>
+<<include "富商的房子day2">>
+<</if>>
+
+
+:: 富商的房子day2 {"position":"2300,1250","size":"100,100"}
+<<if $quest is "去给富商送信">>
+富商从你手中接过信件，细细看了几遍，
+又抬起头审视你一番，终于点头，说，
+“我明白了，以后我会给你必要的钱。
+但是在此之前你能帮我去看看隔壁老头的情况吗？
+我今天没见过他出门。”
+
+你愣了一下，点点头。
+<<set $quest to "查看老头的情况">>
+<<set $key_item to undefined>>
+<<set $money_source to "富商">>
+<<set $shop_closed to false>>
+<<elseif $quest is "查看老头的情况">>
+富商说，
+“老头家就在隔壁。”
+<<elseif $quest is "给老头找到药片">>
+<<include "富商指明买药的方式">>
+<</if>>
 
 [[小镇深处]]
 
@@ -194,9 +253,9 @@
 [[小镇深处]]
 
 
-:: 小镇深处 {"position":"1975,150","size":"100,100"}
-<<if not $can_enter_deeper_town>>
-在探索小镇深处之前，先找神父了解自己的工作吧。
+:: 小镇深处 {"position":"2150,1125","size":"100,100"}
+<<if ndef $can_enter_deeper_town or not $can_enter_deeper_town>>
+现在还有别的事情要做……
 <<else>>
 从这里可以抵达：
 
@@ -205,7 +264,10 @@
 [[富商的房子]]
 [[老头的房子]]
 <</if>>
-[[小镇中心]]
+<<if $cannot_exit>>现在还不能回去……
+<<else>>[[小镇中心]]
+<</if>>
+
 
 
 :: 工作内容 {"position":"1325,625","size":"100,100"}
@@ -354,7 +416,7 @@
 <<if $quest is "去商店买一根面包" and $bread_having > 0>><<set $quest to "带面包回去找神父">><</if>>
 
 
-:: 海勒的房子 {"position":"1825,150","size":"100,100"}
+:: 海勒的房子 {"position":"2000,1125","size":"100,100"}
 没有人出来应门。
 
 [[小镇深处]]
@@ -380,7 +442,7 @@
 一名温和的中年男子。<br>
 穿着一身白袍，胸前挂着一个檀木十字架。<br>
 <br>
-[[索取每日经费]]<br>
+<<if ndef $money_source or $money_source is "神父">>[[索取每日经费]]<br><</if>>
 <<if $quest is "去教堂听神父交代任务">>[[关于给村民分发食物]]<br><</if>>
 <<if $quest is "带面包回去找神父">>[[买到面包之后呢]]<br><</if>>
 <<if $saw_store_keeper>>[[关于商店店主……]]<br><</if>>
@@ -393,7 +455,7 @@
 [[教堂]]<br>
 
 
-:: 神父死亡结局 {"position":"700,50","size":"100,100"}
+:: 神父死亡结局 {"position":"850,50","size":"100,100"}
 神父死了，
 这在各种意义上都很糟糕，
 事态已经超出了你的掌控。
@@ -442,8 +504,11 @@ BAD END: 失败的打工人
 厨房有洗手池和一个冰箱。<br>
 <br>
 
-<<if $day > 1 and not $got_money_today>>
+<<if $day is 2 and $quest is "无">>
 今天还没向神父要钱呢，可以考虑先去一趟教堂。<br><br>
+<<set $quest to "去向神父要钱(2)">>
+<<set $can_enter_deeper_town to false>>
+<<set $shop_closed to true>>
 <</if>>
 
 <<if $quest is "前往管理员小屋">>
@@ -457,19 +522,19 @@ BAD END: 失败的打工人
 
 
 :: 索取每日经费 [nobr] {"position":"1325,375","size":"100,100"}
-<<if $day is 2>><<goto "去向富商要钱">><</if>>
-
-<<if ndef $money>><<set $money to 0>><</if>>
-<<if not $got_money_today>>
- <<set $money += 50>>
- <<set $got_money_today to true>>
- 神父从怀中掏出50美元交给你。<br>
- <<else>>
- 你今天已经拿过钱了！不要那么厚脸皮！<br>
-<</if>>
-<<if $quest is "向神父要钱">><<set $quest to "去商店买一根面包">><</if>>
+<<if $day is 2>>
+  神父面露难色。<br><br>
+  [[询问缘由->去向富商要钱]]<br>
+<<else>>
+ <<if ndef $money>><<set $money to 0>><</if>>
+ <<if not $got_money_today>><<set $money += 50>><<set $got_money_today to true>>神父从怀中掏出50美元交给你。<br>
+ <<else>>你今天已经拿过钱了！不要那么厚脸皮！<br>
+ <</if>>
+ <<if $quest is "向神父要钱">>好了你已经拿到钱了，现在去商店买点东西吧。<br><<set $quest to "去商店买一根面包">><</if>>
 <br>
-[[神父]]
+<</if>>
+
+[[返回->神父]]
 
 
 :: 结束今天的工作 {"position":"1875,625","size":"100,100"}
@@ -481,7 +546,15 @@ BAD END: 失败的打工人
 [[我再考虑一下->管理员小屋]]
 
 
-:: 老头的房子 [nobr] {"position":"2125,150","size":"100,100"}
+:: 老头的房子 [nobr] {"position":"2300,1125","size":"100,100"}
+<<if $day is 1>>
+<<include "老头的房子day1">>
+<<elseif $day is 2>>
+<<include "老头的房子day2">>
+<</if>>
+
+
+:: 老头的房子day1 [nobr] {"position":"2450,1125","size":"100,100"}
 <<if ndef $bread_num_old_man>><<set $bread_num_old_man to 2>><</if>>
 <<if $bread_num_old_man < 1>>
 一个老头。<br>
@@ -504,6 +577,28 @@ BAD END: 失败的打工人
 <<link "给他一根面包 (他可不会跟你客气!)" "老头的房子">><<set $bread_num_old_man += 1>><<set $bread_having -= 1>><<set $likability_old_man +=1>><</link>><br><</if>>
 <</if>>
 [[小镇深处]]<br>
+
+
+:: 老头的房子day2 {"position":"2450,1000","size":"100,100"}
+<<if $quest is "去给富商送信">>
+现在有更重要的事情要做……
+<<elseif $quest is "查看老头的情况">>
+你敲了敲门，无人应答。
+正在犹豫该怎么办的时候，你听到里面传来老头痛苦的呻吟。
+
+你也不顾擅闯民宅与否，直接一脚踢开了门。
+你发现老头浑身瘫软地趴在沙发上，
+老头已经不省人事，无法回应你的问话，只能发出呻吟。
+
+你视线转向沙发旁的茶几，你发现上面有一个药瓶，
+你伸手去拿，却发现里面已经空了，你恍然明白，当务之急就是给老头找到新的药。
+于是你将空药瓶收入口袋。
+<<set $key_item to "空药瓶">>
+<<set $quest to "给老头找到药片">>
+<<set $cannot_exit to true>>
+<</if>>
+
+[[小镇深处]]
 
 
 :: 背负什么？ {"position":"2250,625","size":"100,100"}
